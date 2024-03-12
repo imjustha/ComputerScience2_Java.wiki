@@ -398,3 +398,117 @@ In a 2022 ranking (below), the top job is information security analyst (in the f
 ## 3.10 Why whitespace matters
 
 ### Whitespace and precise formatting
+
+For program output, **whitespace** is any blank space or newline. Most coding activities strictly require a student program's output to exactly match the expected output, including whitespace. Students learning programming often complain:
+``` "My program is correct, but the system is complaining about output whitespace. " ```
+
+### Programming is all about precision
+
+Programming is all about precision. Programs must be created precisely to run correctly. Ex:
+
+- = and == have different meanings.
+- Using i where j was meant can yield a hard-to-find bug.
+- Declaring a variable as int when char was needed can cause confusing errors.
+- Not considering that n could be 0 in sum/n can cause a program to fail entirely in rare but not insignificant cases.
+- The difference between typing x/2 vs. x/2.0 can have huge impacts.
+- Counting from i being 0 to i < 10 vs. i <= 10 can mean the difference between correct output and a program outputting garbage.
+
+In programming, every little detail counts. Programmers must get in a mindset of paying extreme attention to detail.
+
+Thus, another reason for caring about whitespace in program output is to help new programmers get into a "precision" mindset when programming. Paying careful attention to details like whitespace instructions, carefully examining feedback regarding whitespace differences, and then modifying a program to exactly match expected whitespace is an exercise in strengthening attention to detail. Such attention can lead programmers to make fewer mistakes when creating programs, thus spending less time debugging, and instead creating programs that work correctly.
+
+## 3.11 Java example: Married-couple names
+
+Pat Smith and Kelly Jones are engaged. What are possible last name combinations for the married couple (listing Pat first)?
+
+Run the program below to see three possible married-couple names.
+Extend the program to print the two hyphenated last name options (Smith-Jones, and Jones-Smith). Run the program again.
+
+```Java
+import java.util.Scanner;
+
+public class ShowMarriedNames {
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      String firstName1;
+      String lastName1;
+      String firstName2;
+      String lastName2;
+      
+      System.out.println("What is the first person's first name?");
+      firstName1 = scnr.nextLine();
+      System.out.println("What is the first person's last name?");
+      lastName1  = scnr.nextLine();
+
+      System.out.println("What is the second person's first name?");
+      firstName2 = scnr.nextLine();
+      System.out.println("What is the second person's last name?");
+      lastName2  = scnr.nextLine();
+
+      System.out.println("Here are some common married-couple names:");
+      System.out.println(firstName1 + " " + lastName1 + " and " +
+                         firstName2 + " " + lastName2);
+      System.out.println(firstName1 + " and " + firstName2 + " " + lastName1);
+      System.out.println(firstName1 + " and " + firstName2 + " " + lastName2);
+      // FIXME: Print two hyphenated last name options, with either last name
+      //        appearing first. (A hyphen can be written as "-")
+      
+   }
+}
+```
+**Solution**
+```Java
+import java.util.Scanner;
+
+public class ShowMarriedNames_Solution {
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      String firstName1;
+      String lastName1;
+      String firstName2;
+      String lastName2;
+      
+      System.out.println("What is the first person's first name?");
+      firstName1 = scnr.nextLine();
+      System.out.println("What is the first person's last name?");
+      lastName1  = scnr.nextLine();
+
+      System.out.println("What is the second person's first name?");
+      firstName2 = scnr.nextLine();
+      System.out.println("What is the second person's last name?");
+      lastName2  = scnr.nextLine();
+
+      System.out.println("Here are some common married-couple names:");
+      System.out.println(firstName1 + " " + lastName1 + " and " +
+                         firstName2 + " " + lastName2);
+      System.out.println(firstName1 + " and " + firstName2 + " " + lastName1);
+      System.out.println(firstName1 + " and " + firstName2 + " " + lastName2);
+      System.out.println(firstName1 + " and " + firstName2 + " " + lastName1 +
+                         "-" + lastName2);
+      System.out.println(firstName1 + " and " + firstName2 + " " + lastName2 +
+                         "-" + lastName1);
+   }
+}
+```
+
+```
+Input:
+Pat
+Smith
+Kelly
+Jones
+
+Output:
+What is the first person's first name?
+What is the first person's last name?
+What is the second person's first name?
+What is the second person's last name?
+Here are some common married-couple names:
+Pat Smith and Kelly Jones
+Pat and Kelly Smith
+Pat and Kelly Jones
+Pat and Kelly Smith-Jones
+Pat and Kelly Jones-Smith
+```
+
+
