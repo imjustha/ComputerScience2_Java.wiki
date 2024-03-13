@@ -803,7 +803,7 @@ Enter two characters:      *     /
 |\"             |double quote|
 |\\             |backslash|
 
-## Strings
+## 4.15 Strings
 
 ### Strings and string literals
 
