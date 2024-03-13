@@ -454,7 +454,7 @@ Enter grams of gold: 4.5
 4.5 grams of gold contains 1.375360784701967E22 atoms
 ```
 
-## Constant variables
+## 4.9 Constant variables
 
 An initialized variable whose value cannot change is called a constant variable. A constant variable is also known as a final variable
 
