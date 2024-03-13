@@ -642,7 +642,7 @@ Dividing by a power of 10 shifts a value right. 321 / 10 is 32. 321 / 100 is 3.
 
 % by a power of 10 gets the rightmost digits. 321 % 10 is 1. 321 % 100 is 21.
 
-## Type conversions
+## 4.12 Type conversions
 
 ### Type conversions
 
