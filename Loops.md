@@ -541,7 +541,7 @@ public class OutputTable {
 - In-loop declaration of i
   - Variables can be declared throughout code, so many programmers use: for (int i = 0; i < N; ++i). But, the teaching experience of this material's authors suggests such declarations may confuse learners who may declare variables within loops, repeatedly re-declaring variables, etc. This material avoids the in-loop declaration approach. The authors hope to make the learning less error-prone, and have confidence that programmers can easily pick up on the common in-loop declaration approach later.
 
-## Common errors / good practice
+### Common errors / good practice
 
 Ex) Common error: loop variable updated twice
 ```Java
