@@ -619,7 +619,7 @@ else {
 }
 ```
 
-### 6.13 Conditional expressions
+## 6.13 Conditional expressions
 
 A conditional expression has the form ```condition ? exprWhenTrue : exprWhenFalse```
 If the condition evaluates to true, then exprWhenTrue is evaluated. If the condition evaluates to false, then exprWhenFalse is evaluated.
