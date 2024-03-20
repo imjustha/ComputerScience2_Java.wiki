@@ -957,3 +957,7 @@ equivalent while loop:
 }
 x = x + i;  // ERROR
 ```
+
+## 7.9 Variable name scope
+
+### Scope of names
