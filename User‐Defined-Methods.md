@@ -140,3 +140,457 @@ public class MethodsCallingMethods {
 ### Printing from a method
 
 The **void** keyword indicates a method does not return a value. A method with a void return type is often called a void method. Once a void method finishes execution, control returns back to the caller and no value is returned.
+
+### Example: Menu system
+```Java
+import java.util.Scanner;
+
+public class MenuSystem {
+   public static void printMenu() {
+      System.out.println("Today's Menu:");
+      System.out.println("   1) Gumbo");
+      System.out.println("   2) Jambalaya");
+      System.out.println("   3) Quit\n");
+   }
+   
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      boolean quit = false;
+      int choice;
+
+      while (!quit) {
+         printMenu();
+         System.out.print("Enter choice: ");
+         choice = scnr.nextInt(); 
+         if (choice == 3) {
+            System.out.println("Goodbye");
+            quit = true;
+         }
+         else {
+            System.out.print("Order: ");
+            if (choice == 1) {
+               System.out.println("Gumbo");
+            }
+            else if (choice == 2) {
+               System.out.println("Jambalaya");
+            }
+            System.out.println();
+         }  
+      }  
+   }
+}
+```
+```
+Today's Menu:
+   1) Gumbo
+   2) Jambalaya
+   3) Quit
+
+Enter choice: 2
+Order: Jambalaya
+
+Today's Menu:
+   1) Gumbo
+   2) Jambalaya
+   3) Quit
+
+Enter choice: 1 
+Order: Gumbo
+
+Today's Menu:
+   1) Gumbo
+   2) Jambalaya
+   3) Quit
+
+Enter choice: 3 
+Goodbye
+```
+
+## 8.3 Reasons for defining methods
+
+
+### Improving program readability
+
+Programs can become hard for humans to read and understand. Decomposing a program into methods can greatly aid program readability, helping yield an initially correct program, and easing future maintenance. Below, the program with methods has a main() that is easier to read and understand. For larger programs, the effect is even greater.
+
+### Modular and incremental program development
+
+- **Modular development** is the process of dividing a program into separate modules that can be developed and tested separately and then integrated into a single program. 
+- **Incremental development** is a process in which a programmer writes, compiles, and tests a small amount of code, then writes, compiles, and tests a small amount more (an incremental amount), and so on.
+- A **method stub** is a method definition whose statements have not yet been written.
+
+### Avoid writing redundant code
+
+A method can be defined once, then called from multiple places in a program, thus avoiding redundant code. Examples of such methods are math methods like abs() that relieve a programmer from having to write several lines of code each time an absolute value needs to be computed.
+
+The skill of decomposing a program's behavior into a good set of methods is a fundamental part of programming that helps characterize a good programmer. Each method should have easily-recognizable behavior, and the behavior of main() (and any method that calls other methods) should be easily understandable via the sequence of method calls.
+
+A general guideline (especially for beginner programmers) is that a method's definition usually shouldn't have more than about 30 lines of code, although this guideline is not a strict rule.
+
+## 8.4 Writing mathematical methods
+
+### Mathematical methods
+
+Ex) Program with a method to convert height in feet/inches to centimeters.
+```Java
+import java.util.Scanner;
+
+public class HeightConverter {
+
+   /* Converts a height in feet/inches to centimeters */
+   public static double heightFtInToCm(int heightFt, int heightIn) {
+      final double CM_PER_IN = 2.54;
+      final int IN_PER_FT = 12;
+      int totIn;
+      double cmVal;
+
+      totIn = (heightFt * IN_PER_FT) + heightIn; // Total inches
+      cmVal = totIn * CM_PER_IN;                 // Conv inch to cm
+      return cmVal;
+   }
+
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      int userFt;  // User defined feet
+      int userIn;  // User defined inches
+
+      // Prompt user for feet/inches
+      System.out.print("Enter feet: ");
+      userFt = scnr.nextInt();
+
+      System.out.print("Enter inches: ");
+      userIn = scnr.nextInt();
+
+      // Output the conversion result
+      System.out.print("Centimeters: ");
+      System.out.println(heightFtInToCm(userFt, userIn));
+   }
+}
+```
+```
+Enter feet: 5
+Enter inches: 8
+Centimeters: 172.72
+```
+
+### Calling methods in expressions
+
+### Modular methods for mathematical expressions
+
+Ex)Program that calculates cylinder volume and surface area by calling a modular method for the cylinder's base.
+```Java
+import java.util.Scanner;
+
+public class Demo {
+   public static double calcCircularBaseArea(double radius) {
+      return Math.PI * radius * radius;
+   }
+
+   public static double calcCylinderVolume(double baseRadius, double height) {
+      return calcCircularBaseArea(baseRadius) * height;
+   }
+
+   public static double calcCylinderSurfaceArea(double baseRadius, double height) {
+      return (2 * Math.PI * baseRadius * height) + (2 * calcCircularBaseArea(baseRadius));
+   }
+
+   public static void main(String[] args) {
+      double radius;  // User defined radius
+      double height;  // User defined height
+      Scanner scnr = new Scanner(System.in);
+
+      // Prompt user for radius
+      System.out.println("Enter base radius: ");
+      radius = scnr.nextDouble();
+      
+      // Prompt user for height
+      System.out.println("Enter height: ");
+      height = scnr.nextDouble();
+
+      // Output the cylinder volume result
+      System.out.print("Cylinder volume: ");
+      System.out.printf("%.1f\n", calcCylinderVolume(radius, height));
+
+      // Output the cylinder surface area result
+      System.out.print("Cylinder surface area: ");
+      System.out.printf("%.3f\n", calcCylinderSurfaceArea(radius, height));
+   }
+}
+```
+```
+Enter base radius: 10
+Enter height: 5
+Cylinder volume: 1570.8
+Cylinder surface area: 942.478
+```
+
+## 8.5 Methods with branches
+
+## Example: Shipping cost calculator
+```
+import java.util.Scanner;
+
+public class ShippingCost {
+   // Determine shipping tax on cost
+   public static double calcTax(double cost) {
+     return cost * 0.15;
+   }
+
+   // Determine shipping cost based on weight
+   public static double calcShippingCost(double weight) {
+      double cost;
+
+      if (weight < 1) {
+         cost = 7.88;
+      }
+      else if (weight < 6) {
+         cost = 14.32;   
+      }
+      else if (weight < 10) {
+         cost = 21.11;
+      }
+      else{
+         cost = 25.5;
+      }
+      cost = cost + calcTax(cost);
+
+      return cost;
+   }
+
+   public static void main(String[] args) {   
+      Scanner scnr = new Scanner(System.in);
+      double weightOfPackage;        // User defined package weight
+
+      System.out.print("Enter package weight: ");
+      weightOfPackage = scnr.nextDouble();
+      System.out.print("Shipping cost: $");
+      System.out.printf("%.2f", calcShippingCost(weightOfPackage));
+      System.out.println("");
+   }
+}
+```
+```
+Enter package weight: 6
+Shipping cost: $24.28
+
+...
+
+Enter package weight: 10.5
+Shipping cost: $29.33
+
+
+...
+
+Enter package weight: 3.0
+Shipping cost: $16.47
+```
+
+### Example: Auction website fee calculator
+```Java
+import java.util.Scanner;
+
+/* Returns fee charged by ebay.com given the selling
+   price of fixed-price books, movies, music, or video-games.
+   Fee is $0.50 to list plus a % of the selling price:
+   13% for $50.00 or less
+    plus 5% for $50.01 to $1000.00
+    plus 2% for $1000.01 or more
+   Source: http://pages.ebay.com/help/sell/fees.html, 2012.
+ 
+ Note: double variables are not normally used for dollars/cents
+ due to the internal representation's precision, but are used
+ here for simplicity.
+ */
+
+public class EbayFeeCalc {
+   // Method determines the eBay price given item selling price
+   public static double calcEbayFee(double sellPrice) {
+      final double BASE_LIST_FEE = 0.50;     // Listing Fee
+      final double PERC_50_OR_LESS = 0.13;   // % $50 or less
+      final double PERC_50_TO_1000 = 0.05;   // % $50.01..$1000.00
+      final double PERC_1000_OR_MORE = 0.02; // % $1000.01 or more
+      double feeTot;                         // Resulting eBay fee
+
+      feeTot = BASE_LIST_FEE;
+
+      // Determine additional fee based on selling price
+      if (sellPrice <= 50.00) { // $50.00 or lower
+         feeTot = feeTot + (sellPrice * PERC_50_OR_LESS);
+      }
+      else if (sellPrice <= 1000.00) { // $50.01..$1000.00
+         feeTot = feeTot + (50 * PERC_50_OR_LESS)
+                 + ((sellPrice - 50) * PERC_50_TO_1000);
+      }
+      else { // $1000.01 and higher
+         feeTot = feeTot + (50 * PERC_50_OR_LESS)
+                 + ((1000 - 50) * PERC_50_TO_1000)
+                 + ((sellPrice - 1000) * PERC_1000_OR_MORE);
+      }
+
+      return feeTot;
+   }
+
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      double sellingPrice;        // User defined selling price
+
+      // Prompt user for selling price, call eBay fee method
+      System.out.print("Enter item selling price (e.g., 65.00): ");
+      sellingPrice = scnr.nextDouble();
+      System.out.println("eBay fee: $" + calcEbayFee(sellingPrice));
+   }
+}
+```
+```
+Enter item selling price (e.g., 65.00): 9.95
+eBay fee: $1.7934999999999999
+
+...
+
+Enter item selling price (e.g., 65.00): 40
+eBay fee: $5.7
+
+...
+
+Enter item selling price (e.g., 65.00): 100
+eBay fee: $9.5
+
+...
+
+Enter item selling price (e.g., 65.00): 500.15
+eBay fee: $29.5075
+
+...
+
+Enter item selling price (e.g., 65.00): 2000
+eBay fee: $74.5
+```
+
+## 8.6 Methods with loops
+
+### Example: Computing the average of a list of numbers
+```Java
+import java.util.Scanner;
+
+public class ListAverage {
+   // Method prompts to enter a list of values
+   public static double computeAverage(Scanner scnr, int numCount) {
+      double valuesSum = 0;
+      int currValue = 0;
+
+      for (int i = 0; i < numCount; ++i) {
+         System.out.print("Enter number: ");
+         currValue = scnr.nextInt(); 
+         valuesSum += currValue;
+      }
+
+      return valuesSum / numCount;
+   }
+   
+   public static void main(String [] args) {
+      Scanner scnr = new Scanner(System.in);
+      int numValues;
+      double averageVal;
+      
+      System.out.println("Enter number of values: ");
+      numValues = scnr.nextInt(); 
+      averageVal = computeAverage(scnr, numValues);
+      
+      System.out.print("Average: ");
+      System.out.printf("%.3f", averageVal);
+      System.out.println("");
+   }
+}
+```
+```
+Enter number of values: 3
+Enter number: 10
+Enter number: 5
+Enter number: 5
+Average: 6.667
+```
+### Example: Least-common multiple calculator
+```Java
+import java.util.Scanner;
+
+public class LeastCommonMultiple {
+
+   // Method prompts user to enter positive non-zero number
+   public static int promptForPositiveNumber(Scanner scnr) {
+      int userNum;
+
+      userNum = 0;
+
+      while (userNum <= 0) {
+         System.out.println("Enter a positive number (>0): ");
+         userNum = scnr.nextInt();
+
+         if (userNum <= 0) {
+            System.out.println("Invalid number.");
+         }
+      }
+
+      return userNum;
+   }
+
+   // Method returns greatest common divisor of two inputs
+   public static int findGCD(int aVal, int bVal) {
+      int numA;
+      int numB;
+
+      numA = aVal;
+      numB = bVal;
+
+      while (numA != numB) { // Euclid's algorithm
+         if (numB > numA) {
+            numB = numB - numA;
+         } else {
+            numA = numA - numB;
+         }
+      }
+
+      return numA;
+   }
+
+   // Method returns least common multiple of two inputs
+   public static int findLCM(int aVal, int bVal) {
+      int lcmVal;
+
+      lcmVal = Math.abs(aVal * bVal) / findGCD(aVal, bVal);
+
+      return lcmVal;
+   }
+
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      int usrNumA;
+      int usrNumB;
+      int lcmResult;
+
+      System.out.println("Enter value for first input");
+      usrNumA = promptForPositiveNumber(scnr);
+
+      System.out.println("\nEnter value for second input");
+      usrNumB = promptForPositiveNumber(scnr);
+
+      lcmResult = findLCM(usrNumA, usrNumB);
+
+      System.out.println("\nLeast common multiple of " + usrNumA
+              + " and " + usrNumB + " is " + lcmResult);
+   }
+}
+```
+```
+Enter value for first input
+Enter a positive number (>0): 
+13
+
+Enter value for second input
+Enter a positive number (>0): 
+7
+
+Least common multiple of 13 and 7 is 91
+```
+
+## 8.7 Unit testing (methods)
+
