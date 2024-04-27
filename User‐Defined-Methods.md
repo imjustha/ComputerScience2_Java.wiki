@@ -671,4 +671,13 @@ Testing started
 Exception in thread "main" java.lang.AssertionError: Assertion (hrMinToMin(1, 0) == 60) failed
         at HrMinToMinTestHarness.main(HrMinToMinTestHarness.java:16)
 ```
-Ex)
+Ex2) Using branches for unit tests
+If you have studied branches, you may recognize that each assert statement in main() could be replaced by an if statement like:
+```Java
+if ( hrMinToMin(0, 0) != 0 ) {
+   System.out.println("0:0, expecting 0, got: " + hrMinToMin(0, 0));
+}
+```
+But the assert is more compact.
+
+
