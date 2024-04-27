@@ -597,7 +597,7 @@ Least common multiple of 13 and 7 is 91
 **Unit testing** is the process of individually testing a small part or unit of a program, typically a method. A unit test is typically conducted by creating a **testbench**, a.k.a. test harness, which is a separate program whose sole purpose is to check that a method returns correct output values for a variety of input values. Each unique set of input values is known as a **test vector**.
 
 Ex) Test harness for the method hrMinToMin().
-'''Java
+```Java
 public class HrMinToMinTestHarness {
    public static int hrMinToMin(int origHours, int origMinutes) {
       int totMinutes;     // Resulting minutes
@@ -621,8 +621,8 @@ public class HrMinToMinTestHarness {
       System.out.println("Testing completed");
    }
 }
-'''
-'''
+```
+```
 Testing started
 0:0, expecting 0, got 0
 0:1, expecting 1, got 1
@@ -631,16 +631,17 @@ Testing started
 **5:0, expecting 300, got 0**
 **2:30, expecting 150, got 30**
 Testing completed
-'''
+```
 
 Manually examining a program's printed output is cumbersome and error prone. A better test harness would only print a message for incorrect output. The language provides a compact way to print an error message when an expression evaluates to false. Assert is an operator that prints an error message and exits the program if the provided test expression evaluates to false, having the form:
 
 **Assert operator**
 
-'''assert testExpression : detailedMessage;'''
+```assert testExpression : detailedMessage;```
 
 Ex) Test harness with assertion for the method hrMinToMin().
-'''Java
+
+```Java
 public class HrMinToMinTestHarness {
    public static double hrMinToMin(int origHours, int origMinutes) {
       int totMinutes;      // Resulting minutes
@@ -664,10 +665,10 @@ public class HrMinToMinTestHarness {
       System.out.println("Testing completed");
    }
 }
-'''
-'''
+```
+```
 Testing started
 Exception in thread "main" java.lang.AssertionError: Assertion (hrMinToMin(1, 0) == 60) failed
         at HrMinToMinTestHarness.main(HrMinToMinTestHarness.java:16)
-'''
+```
 Ex)
