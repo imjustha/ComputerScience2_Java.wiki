@@ -596,5 +596,78 @@ Least common multiple of 13 and 7 is 91
 
 **Unit testing** is the process of individually testing a small part or unit of a program, typically a method. A unit test is typically conducted by creating a **testbench**, a.k.a. test harness, which is a separate program whose sole purpose is to check that a method returns correct output values for a variety of input values. Each unique set of input values is known as a **test vector**.
 
+Ex) Test harness for the method hrMinToMin().
+'''Java
+public class HrMinToMinTestHarness {
+   public static int hrMinToMin(int origHours, int origMinutes) {
+      int totMinutes;     // Resulting minutes
+
+      totMinutes = (origHours * 60) + origMinutes;
+
+      return origMinutes;
+   }
+
+   public static void main(String[] args) {
+      System.out.println("Testing started");
+
+      System.out.println("0:0, expecting 0, got " + hrMinToMin(0, 0));
+      System.out.println("0:1, expecting 1, got " + hrMinToMin(0, 1));
+      System.out.println("0:99, expecting 99, got " + hrMinToMin(0, 99));
+      System.out.println("1:0, expecting 60, got " + hrMinToMin(1, 0));
+      System.out.println("5:0, expecting 300, got " + hrMinToMin(5, 0));
+      System.out.println("2:30, expecting 150, got " + hrMinToMin(2, 30));
+      // Many more test vectors would be typical...
+
+      System.out.println("Testing completed");
+   }
+}
+'''
+'''
+Testing started
+0:0, expecting 0, got 0
+0:1, expecting 1, got 1
+0:99, expecting 99, got 99
+**1:0, expecting 60, got 0**
+**5:0, expecting 300, got 0**
+**2:30, expecting 150, got 30**
+Testing completed
+'''
+
+Manually examining a program's printed output is cumbersome and error prone. A better test harness would only print a message for incorrect output. The language provides a compact way to print an error message when an expression evaluates to false. Assert is an operator that prints an error message and exits the program if the provided test expression evaluates to false, having the form:
+
+**Assert operator**
+
+'''assert testExpression : detailedMessage;'''
+
+Ex) Test harness with assertion for the method hrMinToMin().
+'''Java
+public class HrMinToMinTestHarness {
+   public static double hrMinToMin(int origHours, int origMinutes) {
+      int totMinutes;      // Resulting minutes
+
+      totMinutes = (origHours * 60) + origMinutes;
+
+      return origMinutes;
+   }
+
+   public static void main(String[] args) {
+      System.out.println("Testing started");
+
+      assert (hrMinToMin(0, 0) == 0) : "Assertion (hrMinToMin(0, 0) == 0) failed";
+      assert (hrMinToMin(0, 1) == 1) : "Assertion (hrMinToMin(0, 1) == 1) failed";
+      assert (hrMinToMin(0, 99) == 99) : "Assertion (hrMinToMin(0, 99) == 99) failed";
+      assert (hrMinToMin(1, 0) == 60) : "Assertion (hrMinToMin(1, 0) == 60) failed";
+      assert (hrMinToMin(5, 0) == 300) : "Assertion (hrMinToMin(5, 0) == 300) failed";
+      assert (hrMinToMin(2, 30) == 150) : "Assertion (hrMinToMin(2, 30) == 150) failed";
+      // Many more test vectors would be typical...
+
+      System.out.println("Testing completed");
+   }
+}
+'''
+'''
+Testing started
+Exception in thread "main" java.lang.AssertionError: Assertion (hrMinToMin(1, 0) == 60) failed
+        at HrMinToMinTestHarness.main(HrMinToMinTestHarness.java:16)
+'''
 Ex)
-'''java
