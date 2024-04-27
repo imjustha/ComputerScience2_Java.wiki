@@ -680,4 +680,358 @@ if ( hrMinToMin(0, 0) != 0 ) {
 ```
 But the assert is more compact.
 
+## 8.8 How methods work
+Each method call creates a new set of local variables, forming part of what is known as a stack frame. A return causes those local variables to be discarded.
 
+The compiler generates instructions to copy arguments to parameter local variables, and to store a return address. A jump instruction jumps from main to the method's instructions. The method executes and stores results in a designated return value location. When the method completes, an instruction jumps back to the caller's location using the previously-stored return address. Then, an instruction copies the method's return value to the appropriate variable.
+
+1) After a method returns, its local variables keep their values, which serve as their initial values the next time the method is called.
+ - False: A method's local variables are discarded from memory upon a method's return; each new call creates new local variables in memory.
+2) A return address indicates the value returned by the method.
+ - False: When the method completes, an instruction jumps back to where the caller left off at using the previously-stored return address.
+
+## 8.9 Methods: Common errors
+
+A common error is to copy-and-paste code among methods but then not complete all necessary modifications to the pasted code. For example, a programmer might have developed and tested a method to convert a temperature value in Celsius to Fahrenheit, and then copied and modified the original method into a new method to convert Fahrenheit to Celsius as shown:
+
+### Copy-paste common error. Pasted code not properly modified. Find error on the right.
+```Java
+public static double cel2Fah(double celVal) {
+   double convTmp;
+   double fahVal;
+
+   convTmp = (9.0 / 5.0) * celVal;
+   fahVal = convTmp + 32;
+
+   return fahVal;
+}
+```
+```Java
+public static double fah2Cel(double fahVal) {
+   double convTmp;
+   double celVal;
+
+   convTmp = fahVal - 32;
+   celVal = convTmp * (5.0 / 9.0);
+
+   return fahVal;
+}
+```
+
+The programmer forgot to change the return statement to return celVal rather than fahVal. Copying-and-pasting code is a common and useful time-saver, and can reduce errors by starting with known-correct code. Our advice is that when you copy-paste code, be extremely vigilant in making all necessary modifications. Just as the awareness that dark alleys or wet roads may be dangerous can cause you to vigilantly observe your surroundings or drive carefully, the awareness that copying-and-pasting is a common source of errors, may cause you to more vigilantly ensure you modify a pasted method correctly.
+
+#### Copy-pasted sum-of-squares code.
+1) Original parameters were num1, num2, num3. Original code was:
+```Java
+int sum; 
+
+sum = (num1 * num1) + (num2 * num2) + (num3 * num3); 
+
+return sum;
+```
+New parameters are num1, num2, num3, num4. Find the error in the copy-pasted new code below.
+
+```int sum;```
+```sum =```
+(num1 * num1) + (num2 * num2) + (num3 * num3) + ```(num3 * num4);```
+```return sum;```
+
+```(num3 * num4)``` : The programmer copy-pasted the last term but only changed the second num3 to num4.
+
+
+Another common error is to return the wrong variable, such as typing return convTmp; instead of fahVal or celVal. The method will work and sometimes even return the correct value.
+
+Failing to return a value for a method is another common error. The omission of a return statement for methods that should return non-void values (e.g., int, char, boolean) results in a compilation error such as "missing return statement". For a method with a void return type, the method automatically returns upon reaching the end of the method's statements, but some programmers recommend always including a return statement for clarity.
+
+## 8.10 Scope of variable/method definitions
+
+The name of a defined variable or method item is only visible to part of a program, known as the item's scope. A variable declared in a method has scope limited to inside that method. In fact, because a compiler scans a program line-by-line from top-to-bottom, the scope starts after the declaration until the method's end. The following highlights the scope of local variable cmVal.
+
+#### Local variable scope.
+```Java
+import java.util.Scanner;
+
+public class HeightConverter {
+   final static double CM_PER_IN = 2.54;
+   final static int IN_PER_FT = 12;
+
+   /* Converts a height in feet/inches to centimeters */
+   public static double heightFtInToCm(int heightFt, int heightIn) {
+      int totIn;
+      double cmVal;
+
+      totIn = (heightFt * IN_PER_FT) + heightIn; // Total inches
+      cmVal = totIn * CM_PER_IN;                 // Conv inch to cm
+      return cmVal;
+   }
+
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      int userFt;      // User defined feet
+      int userIn;      // User defined inches
+
+      // Prompt user for feet/inches
+      System.out.print("Enter feet: ");
+      userFt = scnr.nextInt();
+
+      System.out.print("Enter inches: ");
+      userIn = scnr.nextInt();
+
+      // Output the conversion result
+      System.out.print("Centimeters: ");
+      System.out.println(heightFtInToCm(userFt, userIn));
+   }
+}
+```
+Note that variable cmVal is invisible to the method main(). A statement in main() like ```newLen = cmVal;``` would yield a compiler error, e.g., the "cannot find symbol". Likewise, variables userFt and userIn are invisible to the method heightFtInToCm(). Thus, a programmer is free to define items with names userFt or userIn in method heightFtInToCm().
+
+A variable declared within a class but outside any method is called a class member variable or **field**, in contrast to a local variable defined inside a method. A field's scope extends from the class's opening brace to the class's closing brace, and reaches into methods regardless of where the field is declared within the class. For example, heightFtInToCm() above accesses fields CM_PER_IN and IN_PER_FT.
+
+If a method's local variable (including a parameter) has the same name as a field, then in that method the name refers to the local item and the field is inaccessible. Such naming can confuse a reader. Furthermore, if a method updates a field, the method has effects that go beyond its parameters and return value, sometimes known as **side effects**, which unless done carefully can make program maintenance hard. Beginning programmers sometimes use globals to avoid having to use parameters, which is bad practice.
+
+A method also has **scope**, which extends from the class's opening brace to the class's closing brace. Thus, a method can access any other method defined in the same class, regardless of the order in which the methods are defined. For example, the main() method can access heightFtInToCm() even if the programmer defines heightFtInToCm() below main(), provided that both main() and heightFtInToCm() are defined in the same class. Access specifiers additionally affect the visibility of both methods and fields in other classes in the program. The public access modifier, for example, allows the programmer to write code that accesses fields and methods from within a different class. Although other access modifiers are available to the programmer, these constitute a more advanced topic and are discussed elsewhere.
+
+#### Method scope
+```Java
+import java.util.Scanner;
+
+public class HeightConverter {
+   final static double CM_PER_IN = 2.54;
+   final static int IN_PER_FT = 12;
+
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      int userFt;      // User defined feet
+      int userIn;      // User defined inches
+
+      // Prompt user for feet/inches
+      System.out.print("Enter feet: ");
+      userFt = scnr.nextInt();
+
+      System.out.print("Enter inches: ");
+      userIn = scnr.nextInt();
+
+      // Output the conversion result
+      System.out.print("Centimeters: ");
+      System.out.println(heightFtInToCm(userFt, userIn));
+   }
+
+   /* Converts a height in feet/inches to centimeters */
+   public static double heightFtInToCm(int heightFt, int heightIn) {
+      int totIn;
+      double cmVal;
+
+      totIn = (heightFt * IN_PER_FT) + heightIn; // Total inches
+      cmVal = totIn * CM_PER_IN;                 // Conv inch to cm
+      return cmVal;
+   }
+
+}
+```
+The main() method can access heightFtInToCm() even if the programmer defines heightFtInToCm() below main(), provided that both methods are defined in the same class.
+
+## 8.11 Method name overloading
+Sometimes a program has two methods with the same name but differing in the number or types of parameters, known as **method name** **overloading** or just **method overloading.** The following two methods print a date given the day, month, and year. The first method has parameters of type int, int, and int, while the second has parameters of type int, string, and int.
+
+#### Overloaded method name.
+```Java
+public class DatePrinter {
+   public static void printDate(int currDay, int currMonth, int currYear) {    
+      System.out.print(currMonth + "/" + currDay + "/" + currYear);
+   }
+
+   public static void printDate(int currDay, String currMonth, int currYear) {
+      System.out.print(currMonth + " " + currDay + ", " + currYear);
+   }
+
+   public static void main(String[] args) {
+      
+      printDate(30, 7, 2012);
+      System.out.println();
+      
+      printDate(30, "July", 2012);
+      System.out.println();
+   }
+}
+```
+```
+7/30/2012
+July 30, 2012
+```
+
+The compiler determines which method to call based on the argument types. printDate(30, 7, 2012) has argument types int, int, int, so calls the first method. printDate(30, "July", 2012) has argument types int, string, int, so calls the second method.
+
+More than two same-named methods is allowed as long as each has distinct parameter types. Thus, in the above program:
+- printDate(int month, int day, int year, int style) can be added because the types int, int, int, int differ from int, int, int, and from int, string, int.
+- printDate(int month, int day, int year) yields a compiler error, because two methods have types int, int, int (the parameter names are irrelevant).
+
+A method's return type does not influence overloading. Thus, having two same-named method definitions with the same parameter types but different return types still yield a compiler error.
+
+
+## 8.13 Using Scanner in methods
+
+**Passing Scanner to methods**
+
+A program should only use one Scanner per input stream. Internally, a Scanner object may read more input than needed to make subsequent reads faster. Thus, using multiple Scanners for the same input stream may lead to unexpected results.
+
+If a method needs to read user input, a good practice is to create a single Scanner object in main() and pass that Scanner object to the method. The program below creates a Scanner object in main() and passes the Scanner to the getPizzaCalories() method.
+
+#### Passing Scanner to methods.
+```Java
+import java.util.Scanner;
+
+public class CalculatePizzaCalories {
+
+   public static double calcCircleArea(double circleDiameter) {
+      double circleRadius;
+      double circleArea;
+      double piVal = 3.14159265;
+
+      circleRadius = circleDiameter / 2.0;
+      circleArea = piVal * circleRadius * circleRadius;
+
+      return circleArea;
+   }
+
+   public static double getPizzaCalories(Scanner scnr) {
+      double pizzaDiameter;
+      double totalCalories;
+      double caloriesPerSquareInch = 16.7;    // Regular crust pepperoni pizza
+
+      System.out.print("Enter pizza's diameter (inches): ");
+      pizzaDiameter = scnr.nextDouble();
+
+      totalCalories = calcCircleArea(pizzaDiameter) * caloriesPerSquareInch;
+
+      return totalCalories;
+   }
+
+   public static void main (String [] args) {
+      Scanner scnr = new Scanner(System.in);
+
+      System.out.println("Pizza has " + getPizzaCalories(scnr) + " calories.");
+      System.out.println("Pizza has " + getPizzaCalories(scnr) + " calories.");
+   }
+}
+```
+```
+Enter pizza's diameter (inches): 12.0
+Pizza has 1888.7255011800003 calories.
+Enter pizza's diameter (inches): 14.0
+Pizza has 2570.765265495 calories
+```
+
+## 8.14 Java documentation for methods
+
+An important part of a program is its **documentation**, which is a written description of a program and its various parts, intended to be read by programmers who must maintain or interface with the program. Documentation written separately from a program is hard to keep consistent with the program. Preferably, documentation could be written directly in the program itself.
+
+**Javadoc** is a tool that parses specially formatted multi-line comments to generate program documentation in HTML format. The program documentation is also known as an **API** (application programming interface). Those special **doc comments** begin with /** and end with */; the beginning two asterisks distinguish doc comments from regular comments.
+
+#### Using Javadoc comments to document the EbayFeeCalc program.
+```Java
+import java.util.Scanner;
+
+/**
+ * Program reports the fees charged by ebay.com given an item's 
+ * selling price.
+ *
+ * @author Zyante Developers
+ * @version 1.0
+ */
+public class EbayFeeCalc {
+   /**
+    * Returns fees charged by ebay.com given selling price of
+    * fixed-price books/movies/music/video-games. $0.50 to list
+    * plus 13% of selling price up to $50.00, %5 of amount from
+    * $50.01 to $1000.00, and 2% for amount $1000.01 or more.
+    *
+    * @param sellPrice the item's selling price
+    * @return a double representing the imposed fees
+    * @see "http://pages.ebay.com/help/sell/fees.html"
+    */
+   public static double ebayFee(double sellPrice) {
+      final double BASE_LIST_FEE = 0.50;     // Listing Fee
+      final double PERC_50_OR_LESS = 0.13;   // % $50 or less
+      final double PERC_50_TO_1000 = 0.05;   // % $50.01..$1000.00
+      final double PERC_1000_OR_MORE = 0.02; // % $1000.01 or more
+      double feeTot;                         // Resulting eBay fee
+
+      feeTot = BASE_LIST_FEE;
+
+      // Determine additional fee based on selling price
+      if (sellPrice <= 50.00) { // $50.00 or lower
+         feeTot = feeTot + (sellPrice * PERC_50_OR_LESS);
+      }
+      else if (sellPrice <= 1000.00) { // $50.01..$1000.00
+         feeTot = feeTot + (50 * PERC_50_OR_LESS)
+                 + ((sellPrice - 50) * PERC_50_TO_1000);
+      }
+      else { // $1000.01 and higher
+         feeTot = feeTot + (50 * PERC_50_OR_LESS)
+                 + ((1000 - 50) * PERC_50_TO_1000)
+                 + ((sellPrice - 1000) * PERC_1000_OR_MORE);
+      }
+
+      return feeTot;
+   }
+
+   /**
+    * Asks for an item's selling price and calls ebayFee() to 
+    * calculate the imposed fees.
+    *
+    * @param args command-line arguments
+    */
+   public static void main(String[] args) {
+      Scanner scnr = new Scanner(System.in);
+      double sellingPrice;        // User defined selling price
+
+      // Prompt user for selling price, call eBay fee method
+      System.out.print("Enter item selling price (e.g., 65.00): ");
+      sellingPrice = scnr.nextDouble();
+      System.out.println("eBay fee: $" + ebayFee(sellingPrice));
+   }
+}
+```
+```
+> javadoc EbayFeeCalc.java
+Loading source file EbayFeeCalc.java...
+Constructing Javadoc information...
+Standard Doclet version 1.6.0_65
+Building tree for all the packages and classes...
+Generating EbayFeeCalc.html...
+Generating package-frame.html...
+Generating package-summary.html...
+Generating package-tree.html...
+Generating constant-values.html...
+Building index for all the packages and classes...
+Generating overview-tree.html...
+Generating index-all.html...
+Generating deprecated-list.html...
+Building index for all classes...
+Generating allclasses-frame.html...
+Generating allclasses-noframe.html...
+Generating index.html...
+Generating help-doc.html...
+Generating stylesheet.css...
+>
+```
+
+The overall description describes the items purpose and extends to the first @, which denotes the beginning of the tags section. A Javadoc comment tags section consists of **block tags**, each of the form @keyword plus text, each block tag on its own line.
+
+A method's doc comment typically has an overall description summarizing the method, and tags for parameters, return types, and other items. Each class (described elsewhere) typically also has doc comments. See examples in the above program. Good practice is to include a doc comment for every method, having at least an overall description, a @param block tag for each parameter, and a @return block tag if not void.
+
+#### Common block tags in doc comments.
+
+|Block tag|Description|
+|---------|-----------|
+|@author|Lists the item's author.|
+|@version|Indicates the item's version number (typically for a program).|
+|@param|Describes a method parameter's type, purpose, etc.|
+|@return|Describes a method's return type, purpose, etc. Optional if return type is void.|
+|@see|Refers to relevant information like a website, another method, etc.|
+
+Doc comments not only help a programmer who is working with the code, but also produces standalone HTML documentation of a program and its methods, as shown above. The format is the same as Oracle uses to describe the Java class library, e.g., [Java String documentation](https://docs.oracle.com/en/java/javase/12/docs/api/java.base/java/lang/String.html).
+
+A programmer can indicate the destination directory for documentation: javadoc -d destination myProg.java.
+
+	
