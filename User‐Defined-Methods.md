@@ -594,3 +594,7 @@ Least common multiple of 13 and 7 is 91
 
 ## 8.7 Unit testing (methods)
 
+**Unit testing** is the process of individually testing a small part or unit of a program, typically a method. A unit test is typically conducted by creating a **testbench**, a.k.a. test harness, which is a separate program whose sole purpose is to check that a method returns correct output values for a variety of input values. Each unique set of input values is known as a **test vector**.
+
+Ex)
+'''java
