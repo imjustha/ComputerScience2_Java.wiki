@@ -1410,3 +1410,205 @@ When an array is passed to a method, the array's reference is copied to the meth
 
 ### Common error: Modifying an array reference in a method
 A common error is trying to modify an array reference in a method. When an array reference is passed to a method, the reference itself is passed by value. A method cannot change the argument's array reference, since separate copies of the array reference are stored in two different stack frames. Changing the array reference in the method does not change the argument. The animation below shows an imaginative, but wrong, way to reverse an array.
+
+
+## 9.19 Returning arrays from methods
+
+### Constructing an array in a method
+
+An array can be constructed within a method. If the array needs to be used after the method returns, the array's reference can be returned. When an array reference is returned from a method, nothing else can be returned because a method can return at most one item.
+
+The split() method in the String class splits a single String into an array of Strings based on a programmer defined separator(s). The method returns a reference to an array of String objects. Ex: For a String containing "I have promises to keep" with a space (" ") as a separator, the split() method returns the reference to an array that contains {"I", "have", "promises", "to", "keep"}.
+
+### Modifying an array's size in a method
+
+Methods often need to modify an array's size, but an array's length cannot be modified. Instead a new array with the modified size must be constructed. For example, an array's length cannot be directly increased because the adjacent memory locations may hold other data, or may be used by other programs.
+
+If a method needs to modify an array's size, the method must construct a new array with the new size, copy the existing array's elements to the new array, and return a reference to the newly constructed array. The original array reference must be assigned with the reference to the new array returned by the method. Ex: The resize() method below changes an array's size by constructing a new array and copying the old array's elements to the new array. After the resize() method is called, the originalArray has 5 elements: {"Raven", "Daisy", "Jasmine", null, null}.
+
+#### resize() method changes the size of an array by constructing a new array and copying the array's elements.
+```Java
+String[] originalArray = {"Raven", "Daisy", "Jasmine"};
+originalArray = resize(originalArray, 5);
+
+...
+
+public static String[] resize(String[] arrayReference, int newSize) {
+   String[] resultArray = new String[newSize];
+   int index;
+   int numToCopy;
+
+   // Determine the number of array elements to copy
+   numToCopy = Math.min(newSize, arrayReference.length);
+
+   // Copy elements from arrayReference to resultArray
+   for (index = 0; index < numToCopy; ++index) {
+      resultArray[index] = arrayReference[index];
+   }
+   
+   return resultArray;
+}
+```
+
+## 9.20 Common errors: Methods and arrays
+
+### Method signature errors
+A programmer sometimes forgets that method signatures can be wrong. Errors made in method signatures are hard to find because programmers forget to look for those errors. If the method signature is incorrect, no amount of writing and testing the method body will fix the error.
+
+A method should be designed with a single purpose. If the purpose is to change an array's contents, then the method should not perform a secondary calculation that returns a value. A method that uses arrays typically has one of three purposes, each of which can often be identified by the method signature.
+
+1. Calculates a value based on the array, leave the array unchanged. If a method does not change the array contents, then the method must be calculating some other value that must be returned. Ex: The Arrays class' method ``int binarySearch(int[] arrayReference, int target)``` determines whether target exists in the array data. The returned value is the index of target in the array, or a negative number if target is not in the array.
+2. Changes an array's contents, but not the array's size. If a method changes the array's contents, the method usually has a void return type. Ex: The Arrays class' method ```void sort(int[] arrayReference)``` changes the array contents to be in ascending order.
+3. Creates a new array or changes the array's size (and possibly contents). Since array references cannot be changed inside a method, a method that returns a newly constructed array must return an array reference. Ex: The Arrays class' method ```double[] copyOf(double[] arrayReference, int newLength)``` creates a copy of the arrayReference with the length newLength.
+
+### Errors with array references
+
+A method signature mistake error often occurs in tandem with errors in handling array parameters. Ex: The copyOfRange() method below contains numerous errors resulting from an erroneous method signature.
+
+Fixing this error has three parts. First, the method signature must be fixed to return int[]. Second, the method must return tempArray instead of assigning arrayReference with tempArray. Third, hoursWorked must be assigned with the returned array reference.
+
+#### Corrected copyOfRange method.
+```Java
+int[] hoursWorked = {0, 7, 9, 5};
+hoursWorked = copyOfRange(hoursWorked, 1, 3);   // 3. Store returned array
+
+...
+
+// 1. Correct method signature
+public static int[] copyOfRange(int[] arrayReference, int start, int end) {
+   int[] tempArray = new int[end - start];
+   int index;
+
+   for (index = start; index < end; ++index) {
+       tempArray[index - start] = arrayReference[index];
+   }
+   return tempArray;    //2. Return array reference
+}
+```
+
+### Common error: Unintended side effects
+
+An error that unintentionally modifies data is known as a side effect. A common side effect is a method that calculates values based on an array, but unintentionally modifies the array. Methods should perform exactly one task. A method can calculate something or change the array contents, but should not do both. Ex: The findMostFrequent() method below calculates the correct result but has the side effect of altering the order of array elements by sorting the data.
+
+A side effect may not seem like a bug, since the return value is calculated correctly, but changing the order of the contents of the array may be catastrophic in some programs. Side effects can be difficult to find, especially if your method testing strategy does not include making sure that side effects don't occur.
+
+#### Method returns most common element in an array but unintentionally modifies the array elements.
+```Java
+public static String findMostFrequent(String[] arrayReference) {
+   String mostCommon;
+   int times;     // The number of times the current element has appeared previously
+   int mostTimes; // The number of times the most common element has appeared
+   int index;
+
+   // Zero length arrays don't contain anything
+   if (arrayReference.length == 0) {  
+       return null;
+   }
+
+   // Sort the array
+   Arrays.sort(arrayReference);
+            
+   mostCommon = arrayReference[0]; // Make sure method works with 1-element arrays
+   times = 0; 
+   mostTimes = 0; 
+         
+   // Start loop at one in order to use index - 1
+   for (index = 1; index < arrayReference.length; ++index) {
+                    
+      // The next element matches the last one
+      if (arrayReference[index - 1].equals(arrayReference[index])) {
+         ++times;
+      }
+      else {  // new element was found, restart the count
+         times = 0;
+      } 
+                    
+      // Check to see if old element was most common so far
+      if (times > mostTimes) {
+         mostTimes = times;
+         mostCommon = arrayReference[index - 1];
+      }
+   } 
+           
+   return mostCommon;
+}
+```
+Fixing the bug in the findMostFrequent() method above can be accomplished in several ways. Two options for correcting this method include:
+
+- Use a different algorithm that does not require sorting the array.
+- Make a copy of the array and perform the calculation using the copy.
+
+#### Method using an alternative algorithm to compute the most common array element without sorting the array.
+```Java
+public static String findMostFrequent(String[] arrayReference) {
+   String mostCommon = null;
+   int mostFrequentCount;
+   int index;
+   int count;
+   int frequency;
+         
+   mostFrequentCount = 0;
+
+   for (index = 0; index < arrayReference.length; ++index) {
+      frequency = 1;
+           
+      // Count the number of times arrayReference[index] occurs
+      for (count = index + 1; count < arrayReference.length; ++count){
+         if (arrayReference[count].equals(arrayReference[index])) {
+            ++frequency;
+         }
+      }
+                    
+      // Check to see if this is the most frequent element so far
+      if (frequency > mostFrequentCount) {
+         mostCommon = arrayReference[index];
+         mostFrequentCount = frequency;
+      }
+   } 
+
+   return mostCommon;
+}
+```
+#### Method that uses a copy of the array to compute the most common array element.
+```Java
+public static String findMostFrequent(String[] arrayReference) {
+   String mostCommon;
+   int times;     // The number of times the current element has appeared previously
+   int mostTimes; // The number of times the most common element has appeared
+   int index;
+   String[] arrayCopy;
+
+   if (arrayReference.length == 0) {
+      return null;
+   }
+            
+   // Make a copy of arrayReference to avoid a side effect
+   arrayCopy = Arrays.copyOf(arrayReference, arrayReference.length);         
+   Arrays.sort(arrayCopy);  // Sort the array copy
+            
+   mostCommon = arrayCopy[0]; // Make sure method works with 1-element arrays
+   times = 0;
+   mostTimes = 0;
+            
+   // Have to start loop at one in order to use index - 1
+   for (index = 1; index < arrayCopy.length; ++index) {
+                    
+      // The next element matches the last one
+      if (arrayCopy[index - 1].equals(arrayCopy[index])) {
+         ++times;
+      } 
+      else {  // new element was found, restart the count
+         times = 0;
+      } 
+                    
+      // Check to see if old element was most common so far
+      if (times > mostTimes) { 
+         mostTimes = times;
+         mostCommon = arrayCopy[index - 1];
+      }
+   } 
+            
+   return mostCommon;
+}
+```
+
